@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: virtuqcafe-backend
-    env: python
-    region: singapore
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
