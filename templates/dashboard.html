@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - VirtuQ Café{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-3">
+    <div class="dashboard-header mb-5">
+        <h1 class="display-5 mb-2">Welcome, {{ session.user_name }}! 👋</h1>
+        <p class="lead text-muted">Manage your café queue experience</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Active Token Card -->
+        <div class="col-12 col-lg-6">
+            <div class="dashboard-card main-card slide-up p-4 rounded-3 bg-white shadow h-100">
+                <h2 class="h5 mb-4 pb-3 border-bottom">Your Active Token</h2>
+                {% if active_token %}
+                <div class="token-display pulse p-4 bg-light rounded-2 mb-4">
+                    <div class="token-number text-center h2 fw-bold mb-3" style="color: #8B4513;">{{ active_token.token_number }}</div>
+                    <div class="token-details small">
+                        <p class="mb-2"><strong>Service:</strong> <span class="text-muted">{{ active_token.service_name }}</span></p>
+                        <p class="mb-3"><strong>Estimated Wait:</strong> <span class="text-muted">{{ active_token.estimated_wait_time }} mins</span></p>
+                        <p><strong>Status:</strong> <span class="badge bg-success">Waiting</span></p>
+                    </div>
+                </div>
+                <a href="{{ url_for('queue_status') }}" class="btn btn-primary w-100">
+                    <i class="fas fa-eye me-2"></i>View Queue Status
+                </a>
+                {% else %}
+                <div class="no-token text-center py-5">
+                    <i class="fas fa-ticket-alt mb-3" style="font-size: 3rem; color: #8B4513; opacity: 0.5;"></i>
+                    <p class="text-muted mb-4">You don't have an active token</p>
+                    <a href="{{ url_for('book_token') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-plus-circle me-2"></i>Book a Token
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-12 col-lg-6">
+            <div class="dashboard-card slide-up p-4 rounded-3 bg-white shadow h-100">
+                <h2 class="h5 mb-4 pb-3 border-bottom">Quick Actions</h2>
+                <div class="action-buttons d-grid gap-3">
+                    <a href="{{ url_for('book_token') }}" class="action-btn btn btn-outline-primary p-3 rounded-2 text-start" style="text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-plus-circle me-3" style="font-size: 1.5rem; color: #8B4513;"></i>
+                        <div class="d-inline-block">
+                            <div class="fw-bold">Book New Token</div>
+                            <small class="text-muted">Get your place in queue</small>
+                        </div>
+                    </a>
+                    <a href="{{ url_for('queue_status') }}" class="action-btn btn btn-outline-primary p-3 rounded-2 text-start" style="text-decoration: none; transition: all 0.3s;">
+                        <i class="fas fa-list-ol me-3" style="font-size: 1.5rem; color: #8B4513;"></i>
+                        <div class="d-inline-block">
+                            <div class="fw-bold">Check Queue Status</div>
+                            <small class="text-muted">Track your token in real-time</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Queue Card -->
+        <div class="col-12">
+            <div class="dashboard-card slide-up p-4 rounded-3 bg-white shadow">
+                <h2 class="h5 mb-4 pb-3 border-bottom">Live Queue (Next 6)</h2>
+                <div class="live-queue" id="liveQueue">
+                    {% if live_queue %}
+                        {% for token in live_queue %}
+                        <div class="queue-item fade-in mb-3 p-3 bg-light rounded-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="token-badge badge bg-primary me-2">{{ token.token_number }}</span>
+                                <span class="service-name fw-bold me-3">{{ token.service_name }}</span>
+                            </div>
+                            <span class="user-name text-muted small">{{ token.user_name }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <p class="text-muted">No tokens in queue at the moment</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/queue.js') }}"></script>
+{% endblock %}

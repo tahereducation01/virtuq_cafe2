@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - VirtuQ Café{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage café queue and services</p>
+    </div>
+
+    <div class="admin-stats">
+        <div class="stat-card slide-up">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Total in Queue</h3>
+                <span class="stat-number" id="totalQueue">0</span>
+            </div>
+        </div>
+        
+        <div class="stat-card slide-up">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Avg Wait Time</h3>
+                <span class="stat-number" id="avgWaitTime">0 min</span>
+            </div>
+        </div>
+        
+        <div class="stat-card slide-up">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Served Today</h3>
+                <span class="stat-number" id="servedToday">0</span>
+            </div>
+        </div>
+        
+        <div class="stat-card slide-up">
+            <div class="stat-icon">
+                <i class="fas fa-coffee"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Active Services</h3>
+                <span class="stat-number" id="activeServices">3</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <!-- Current Queue -->
+        <div class="admin-card main-card">
+            <div class="card-header">
+                <h2>Current Queue</h2>
+                <div class="card-actions">
+                    <button class="btn btn-sm btn-primary" onclick="refreshAdminQueue()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="queue-management">
+                <div class="queue-filters">
+                    <select id="serviceFilter" onchange="filterQueue()">
+                        <option value="all">All Services</option>
+                        <option value="1">Coffee</option>
+                        <option value="2">Bakery</option>
+                        <option value="3">Smoothies</option>
+                    </select>
+                </div>
+                
+                <div class="queue-list" id="adminQueueList">
+                    <!-- Queue items will be populated by JavaScript -->
+                    <div class="empty-queue">
+                        <i class="fas fa-list-alt"></i>
+                        <p>No customers in queue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-card">
+            <h2>Quick Actions</h2>
+            <div class="action-grid">
+                <button class="action-btn admin-action" onclick="serveNext()">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Serve Next Customer</span>
+                </button>
+                <button class="action-btn admin-action" onclick="manageServices()">
+                    <i class="fas fa-cog"></i>
+                    <span>Manage Services</span>
+                </button>
+                <button class="action-btn admin-action" onclick="viewReports()">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>View Reports</span>
+                </button>
+                <button class="action-btn admin-action" onclick="clearExpired()">
+                    <i class="fas fa-trash-alt"></i>
+                    <span>Clear Expired</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Service Management -->
+        <div class="admin-card">
+            <h2>Service Status</h2>
+            <div class="services-list">
+                <div class="service-status">
+                    <div class="service-info">
+                        <i class="fas fa-coffee"></i>
+                        <div>
+                            <h4>Coffee</h4>
+                            <p>5 min avg • <span id="coffeeQueue">0</span> waiting</p>
+                        </div>
+                    </div>
+                    <div class="service-toggle">
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="service-status">
+                    <div class="service-info">
+                        <i class="fas fa-cookie-bite"></i>
+                        <div>
+                            <h4>Bakery</h4>
+                            <p>3 min avg • <span id="bakeryQueue">0</span> waiting</p>
+                        </div>
+                    </div>
+                    <div class="service-toggle">
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="service-status">
+                    <div class="service-info">
+                        <i class="fas fa-glass-whiskey"></i>
+                        <div>
+                            <h4>Smoothies</h4>
+                            <p>7 min avg • <span id="smoothiesQueue">0</span> waiting</p>
+                        </div>
+                    </div>
+                    <div class="service-toggle">
+                        <label class="toggle">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Admin-specific JavaScript functions
+function refreshAdminQueue() {
+    const btn = event.target;
+    btn.innerHTML = '<div class="loading"></div>';
+    
+    // Simulate API call
+    setTimeout(() => {
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+        showNotification('Queue data refreshed', 'success');
+    }, 1000);
+}
+
+function serveNext() {
+    showNotification('Next customer served successfully', 'success');
+}
+
+function manageServices() {
+    showNotification('Service management opened', 'info');
+}
+
+function viewReports() {
+    showNotification('Reports view opened', 'info');
+}
+
+function clearExpired() {
+    showNotification('Expired tokens cleared', 'success');
+}
+
+function filterQueue() {
+    const filter = document.getElementById('serviceFilter').value;
+    showNotification(`Filtered by: ${filter === 'all' ? 'All Services' : 'Specific Service'}`, 'info');
+}
+
+// Initialize admin dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    // Simulate loading real data
+    setTimeout(() => {
+        document.getElementById('totalQueue').textContent = '8';
+        document.getElementById('avgWaitTime').textContent = '15 min';
+        document.getElementById('servedToday').textContent = '42';
+        document.getElementById('activeServices').textContent = '3';
+        
+        document.getElementById('coffeeQueue').textContent = '3';
+        document.getElementById('bakeryQueue').textContent = '2';
+        document.getElementById('smoothiesQueue').textContent = '3';
+    }, 500);
+});
+</script>
+
+<style>
+/* Admin-specific styles */
+.admin-container {
+    padding: 8rem 2rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--bg-white);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--bg-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon i {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.queue-filters {
+    margin-bottom: 1rem;
+}
+
+.queue-filters select {
+    padding: 0.5rem;
+    border: 2px solid #E5E7EB;
+    border-radius: 0.5rem;
+    font-family: inherit;
+}
+
+.action-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-action {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.service-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: var(--bg-light);
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.service-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.service-info i {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+}
+
+/* Toggle switch */
+.toggle {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+}
+
+.toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--success);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.empty-queue {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-light);
+}
+
+.empty-queue i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

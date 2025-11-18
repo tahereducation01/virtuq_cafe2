@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Book Token - VirtuQ Café{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-3">
+    <div class="page-header mb-5">
+        <h1 class="display-5 text-center mb-2">Book Your Token</h1>
+        <p class="text-center text-muted lead">Select a service and join the virtual queue</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Booking Section -->
+        <div class="col-12 col-lg-8">
+            <div class="booking-card slide-up p-4 rounded-3 bg-white shadow">
+                <div class="booking-header mb-4 pb-3 border-bottom d-flex align-items-center gap-3">
+                    <i class="fas fa-ticket-alt h3 mb-0" style="color: #8B4513;"></i>
+                    <h2 class="h5 mb-0">Available Services</h2>
+                </div>
+
+                <form method="POST" class="booking-form">
+                    <div class="row g-3 mb-4">
+                        {% for service in services %}
+                        <div class="col-12 col-sm-6 col-md-4">
+                            <div class="service-option">
+                                <input type="radio" name="service_id" value="{{ service.id }}" id="service{{ service.id }}" required class="d-none">
+                                <label for="service{{ service.id }}" class="service-card card p-4 rounded-2 text-center h-100 cursor-pointer" style="cursor: pointer; transition: all 0.3s; border: 2px solid transparent;">
+                                    <div class="service-icon mb-3">
+                                        {% if service.name == 'Coffee' %}
+                                        <i class="fas fa-coffee" style="font-size: 2rem; color: #8B4513;"></i>
+                                        {% elif service.name == 'Bakery' %}
+                                        <i class="fas fa-cookie-bite" style="font-size: 2rem; color: #8B4513;"></i>
+                                        {% else %}
+                                        <i class="fas fa-glass-whiskey" style="font-size: 2rem; color: #8B4513;"></i>
+                                        {% endif %}
+                                    </div>
+                                    <h3 class="h6 mb-2 fw-bold">{{ service.name }}</h3>
+                                    <p class="small text-muted mb-3">{{ service.description }}</p>
+                                    <div class="service-meta">
+                                        <span class="avg-time badge bg-light text-dark">
+                                            <i class="fas fa-clock"></i>
+                                            ~{{ service.avg_time_min }} mins
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="booking-summary p-4 bg-light rounded-2 mb-4" id="bookingSummary" style="display: none;">
+                        <h5 class="mb-3">Booking Summary</h5>
+                        <div class="summary-details">
+                            <p class="mb-2"><strong>Selected Service:</strong> <span id="selectedService" class="text-primary fw-bold">-</span></p>
+                            <p class="mb-0"><strong>Estimated Wait:</strong> <span id="estimatedWait" class="text-primary fw-bold">Calculating...</span></p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100" id="bookBtn">
+                        <i class="fas fa-plus-circle me-2"></i>
+                        <span>Book Token</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="col-12 col-lg-4">
+            <div class="info-card slide-up p-4 rounded-3 bg-white shadow">
+                <h3 class="h5 mb-4 pb-3 border-bottom">How it works</h3>
+                <div class="steps">
+                    <div class="step mb-4 pb-4 border-bottom">
+                        <div class="d-flex gap-3">
+                            <div class="step-number bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; flex-shrink: 0; font-weight: bold;">1</div>
+                            <div class="step-content">
+                                <h4 class="h6 mb-1">Select Service</h4>
+                                <p class="small text-muted mb-0">Choose from coffee, bakery, or smoothies</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step mb-4 pb-4 border-bottom">
+                        <div class="d-flex gap-3">
+                            <div class="step-number bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; flex-shrink: 0; font-weight: bold;">2</div>
+                            <div class="step-content">
+                                <h4 class="h6 mb-1">Get Token</h4>
+                                <p class="small text-muted mb-0">Receive your virtual token number</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="d-flex gap-3">
+                            <div class="step-number bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; flex-shrink: 0; font-weight: bold;">3</div>
+                            <div class="step-content">
+                                <h4 class="h6 mb-1">Track Queue</h4>
+                                <p class="small text-muted mb-0">Monitor your position in real-time</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const serviceOptions = document.querySelectorAll('input[name="service_id"]');
+    const bookingSummary = document.getElementById('bookingSummary');
+    const selectedService = document.getElementById('selectedService');
+    const estimatedWait = document.getElementById('estimatedWait');
+    const bookBtn = document.getElementById('bookBtn');
+
+    serviceOptions.forEach(option => {
+        option.addEventListener('change', function() {
+            if (this.checked) {
+                const label = this.parentElement.querySelector('.service-card');
+                const serviceName = label.querySelector('h3').textContent;
+                const avgTime = label.querySelector('.avg-time').textContent;
+                
+                // Update service card styles
+                document.querySelectorAll('.service-card').forEach(card => {
+                    card.style.borderColor = 'transparent';
+                    card.style.backgroundColor = '#fff';
+                });
+                label.style.borderColor = '#8B4513';
+                label.style.backgroundColor = '#FEF7ED';
+                
+                selectedService.textContent = serviceName;
+                
+                // Simulate wait time calculation
+                const waitTimes = {
+                    '1': '5-10 minutes',
+                    '2': '3-5 minutes',
+                    '3': '7-12 minutes'
+                };
+                estimatedWait.textContent = waitTimes[this.value] || 'Calculating...';
+                
+                bookingSummary.style.display = 'block';
+                bookBtn.disabled = false;
+            }
+        });
+    });
+
+    // Form submission handling
+    const form = document.querySelector('.booking-form');
+    form.addEventListener('submit', function(e) {
+        const selectedServiceInput = document.querySelector('input[name="service_id"]:checked');
+        if (!selectedServiceInput) {
+            e.preventDefault();
+            alert('Please select a service to continue.');
+            return;
+        }
+        
+        bookBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Booking your token...';
+        bookBtn.disabled = true;
+    });
+});
+</script>
+{% endblock %}

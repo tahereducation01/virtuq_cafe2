@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to VirtuQ Café{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-text">
+            <h1 class="hero-title" id="typing-text">Skip the Line, Savor the Moment</h1>
+            <p class="hero-subtitle">Virtual Queue Management for Modern Cafés</p>
+            <div class="hero-buttons">
+                {% if not session.user_id %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary pulse">Get Started</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-secondary">Login</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary pulse">Go to Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-cards">
+                <div class="card floating-card-1">
+                    <div class="card-inner">
+                        <i class="fas fa-coffee"></i>
+                        <h3>Coffee</h3>
+                        <p>Fresh brewed perfection</p>
+                    </div>
+                </div>
+                <div class="card floating-card-2">
+                    <div class="card-inner">
+                        <i class="fas fa-cookie-bite"></i>
+                        <h3>Bakery</h3>
+                        <p>Fresh from the oven</p>
+                    </div>
+                </div>
+                <div class="card floating-card-3">
+                    <div class="card-inner">
+                        <i class="fas fa-glass-whiskey"></i>
+                        <h3>Smoothies</h3>
+                        <p>Fruit-filled goodness</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Animated background elements -->
+    <div class="hero-background">
+        <div class="bg-element bg-1"></div>
+        <div class="bg-element bg-2"></div>
+        <div class="bg-element bg-3"></div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">Why Choose VirtuQ?</h2>
+        <div class="features-grid">
+            <div class="feature-card" data-delay="0">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Save Time</h3>
+                <p>No more waiting in long queues. Book your spot virtually and arrive when it's your turn.</p>
+                <div class="feature-stats">
+                    <span class="stat">Save up to 30 mins</span>
+                </div>
+            </div>
+            <div class="feature-card" data-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Digital Convenience</h3>
+                <p>Manage your queue position from your smartphone with real-time updates and notifications.</p>
+                <div class="feature-stats">
+                    <span class="stat">Real-time tracking</span>
+                </div>
+            </div>
+            <div class="feature-card" data-delay="400">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Live Tracking</h3>
+                <p>Watch your token move up the queue with live position tracking and estimated wait times.</p>
+                <div class="feature-stats">
+                    <span class="stat">Live updates</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number" data-target="500">0</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="1500">0</div>
+                <div class="stat-label">Tokens Served</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="95">0</div>
+                <div class="stat-label">% Satisfaction</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="300">0</div>
+                <div class="stat-label">Hours Saved</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Typing animation
+document.addEventListener('DOMContentLoaded', function() {
+    const text = "Skip the Line, Savor the Moment";
+    const typingElement = document.getElementById('typing-text');
+    let i = 0;
+    
+    function typeWriter() {
+        if (i < text.length) {
+            typingElement.innerHTML = text.substring(0, i + 1) + '<span class="cursor">|</span>';
+            i++;
+            setTimeout(typeWriter, 100);
+        } else {
+            typingElement.innerHTML = text + '<span class="cursor blinking">|</span>';
+        }
+    }
+    
+    // Start typing animation after a delay
+    setTimeout(typeWriter, 1000);
+    
+    // Animate feature cards on scroll
+    const featureCards = document.querySelectorAll('.feature-card');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const delay = entry.target.getAttribute('data-delay') || 0;
+                setTimeout(() => {
+                    entry.target.classList.add('slide-up');
+                }, parseInt(delay));
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.3 });
+    
+    featureCards.forEach(card => observer.observe(card));
+    
+    // Animate stats
+    const statNumbers = document.querySelectorAll('.stat-number');
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = entry.target;
+                const finalValue = parseInt(target.getAttribute('data-target'));
+                const duration = 2000;
+                const step = finalValue / (duration / 16);
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= finalValue) {
+                        target.textContent = finalValue + '+';
+                        clearInterval(timer);
+                    } else {
+                        target.textContent = Math.floor(current);
+                    }
+                }, 16);
+                
+                statsObserver.unobserve(target);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    statNumbers.forEach(stat => statsObserver.observe(stat));
+});
+</script>
+
+<style>
+.cursor {
+    color: var(--primary-color);
+    font-weight: 300;
+}
+
+.blinking {
+    animation: blink 1s infinite;
+}
+
+.hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.bg-element {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), transparent);
+    opacity: 0.1;
+}
+
+.bg-1 {
+    width: 200px;
+    height: 200px;
+    top: 10%;
+    left: 10%;
+    animation: float 6s ease-in-out infinite;
+}
+
+.bg-2 {
+    width: 150px;
+    height: 150px;
+    top: 60%;
+    right: 10%;
+    animation: float 8s ease-in-out infinite 2s;
+}
+
+.bg-3 {
+    width: 100px;
+    height: 100px;
+    bottom: 20%;
+    left: 20%;
+    animation: float 10s ease-in-out infinite 1s;
+}
+
+.feature-stats {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.stat {
+    background: var(--primary-color);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.stats-section {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 4rem 2rem;
+    margin-top: 4rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    text-align: center;
+}
+
+.stat-item .stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.stat-item .stat-label {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+.card-inner {
+    text-align: center;
+}
+
+.card-inner p {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    margin-top: 0.5rem;
+}
+</style>
+{% endblock %}

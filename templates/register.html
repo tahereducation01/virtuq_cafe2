@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}Register - VirtuQ Café{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
+            <div class="auth-card slide-up p-4 p-sm-5 rounded-3 bg-white shadow">
+                <div class="auth-header text-center mb-4">
+                    <div class="auth-logo d-flex align-items-center justify-content-center gap-2 mb-3">
+                        <i class="fas fa-mug-hot h3 mb-0" style="color: #8B4513;"></i>
+                        <span class="fw-bold" style="color: #8B4513;">VirtuQ Café</span>
+                    </div>
+                    <h2 class="h3 mb-2 fw-bold">Join Our Community</h2>
+                    <p class="text-muted small">Create your account and start skipping lines today</p>
+                </div>
+                
+                <form method="POST" class="auth-form" id="registerForm">
+                    <div class="form-group mb-3">
+                        <label for="name" class="form-label fw-bold mb-2">Full Name <span class="required text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0" style="color: #8B4513;">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            <input type="text" id="name" name="name" class="form-control border-0 ps-2" required 
+                                   placeholder="Enter your full name"
+                                   oninput="validateName(this)">
+                            <div class="input-feedback small mt-1"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="email" class="form-label fw-bold mb-2">Email Address <span class="required text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0" style="color: #8B4513;">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            <input type="email" id="email" name="email" class="form-control border-0 ps-2" required 
+                                   placeholder="your.email@example.com"
+                                   oninput="validateEmail(this)">
+                            <div class="input-feedback small mt-1"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="phone" class="form-label fw-bold mb-2">Phone Number <span class="required text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0" style="color: #8B4513;">
+                                <i class="fas fa-phone"></i>
+                            </span>
+                            <input type="tel" id="phone" name="phone" class="form-control border-0 ps-2" required 
+                                   placeholder="+1 234 567 8900"
+                                   oninput="validatePhone(this)">
+                            <div class="input-feedback small mt-1"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="password" class="form-label fw-bold mb-2">Password <span class="required text-danger">*</span></label>
+                        <div class="input-group position-relative">
+                            <span class="input-group-text bg-light border-0" style="color: #8B4513;">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" id="password" name="password" class="form-control border-0 ps-2 pe-5" required 
+                                   placeholder="Create a strong password"
+                                   oninput="validatePassword(this)">
+                            <button type="button" class="btn btn-sm position-absolute end-0 top-50 translate-middle-y" onclick="togglePassword()" style="background: none; border: none; color: #8B4513;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <div class="input-feedback small mt-1"></div>
+                        </div>
+                        <div class="password-strength mt-2">
+                            <div class="strength-bar bg-light rounded" style="height: 4px; margin-bottom: 0.25rem;">
+                                <div class="strength-bar-fill rounded" style="height: 100%; width: 0%; transition: all 0.3s;"></div>
+                            </div>
+                            <div class="strength-text small text-muted">Password strength</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label small" for="terms">
+                                I agree to the <a href="#" class="text-decoration-none" style="color: #8B4513;">Terms of Service</a> and <a href="#" class="text-decoration-none" style="color: #8B4513;">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" id="submitBtn">
+                        <span class="btn-text">
+                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        </span>
+                        <div class="btn-spinner d-none">
+                            <div class="spinner-border spinner-border-sm text-white" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </button>
+                </form>
+                
+                <div class="auth-footer text-center mt-4 pt-3 border-top">
+                    <p class="mb-0 small">Already have an account? <a href="{{ url_for('login') }}" class="fw-bold text-decoration-none" style="color: #8B4513;">Sign in here</a></p>
+                </div>
+                
+                <div class="auth-features mt-4 pt-3 border-top d-flex justify-content-around">
+                    <div class="feature text-center">
+                        <i class="fas fa-bolt mb-2 d-block" style="color: #8B4513; font-size: 1.25rem;"></i>
+                        <span class="small text-muted d-block">Quick Signup</span>
+                    </div>
+                    <div class="feature text-center">
+                        <i class="fas fa-shield-alt mb-2 d-block" style="color: #8B4513; font-size: 1.25rem;"></i>
+                        <span class="small text-muted d-block">Secure</span>
+                    </div>
+                    <div class="feature text-center">
+                        <i class="fas fa-coffee mb-2 d-block" style="color: #8B4513; font-size: 1.25rem;"></i>
+                        <span class="small text-muted d-block">Instant Access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.min-vh-100 {
+    min-height: 100vh;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function validateName(input) {
+    const feedback = input.closest('.input-group').nextElementSibling;
+    if (!feedback || !feedback.classList.contains('input-feedback')) {
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.classList.add('input-feedback', 'small', 'mt-1');
+        input.closest('.input-group').parentElement.appendChild(feedbackDiv);
+    }
+    const feedbackDiv = input.closest('.input-group').parentElement.querySelector('.input-feedback');
+    if (input.value.length < 2) {
+        feedbackDiv.textContent = 'Name must be at least 2 characters';
+        feedbackDiv.style.color = '#ef4444';
+    } else {
+        feedbackDiv.textContent = '';
+    }
+}
+
+function validateEmail(input) {
+    const feedbackDiv = input.closest('.input-group').parentElement.querySelector('.input-feedback');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(input.value)) {
+        feedbackDiv.textContent = 'Please enter a valid email address';
+        feedbackDiv.style.color = '#ef4444';
+    } else {
+        feedbackDiv.textContent = '';
+    }
+}
+
+function validatePhone(input) {
+    const feedbackDiv = input.closest('.input-group').parentElement.querySelector('.input-feedback');
+    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    const cleanPhone = input.value.replace(/\D/g, '');
+    if (!phoneRegex.test(cleanPhone)) {
+        feedbackDiv.textContent = 'Please enter a valid phone number';
+        feedbackDiv.style.color = '#ef4444';
+    } else {
+        feedbackDiv.textContent = '';
+    }
+}
+
+function validatePassword(input) {
+    const feedbackDiv = input.closest('.form-group').querySelector('.input-feedback');
+    const strengthBarFill = input.closest('.form-group').querySelector('.strength-bar-fill');
+    const strengthText = input.closest('.form-group').querySelector('.strength-text');
+    
+    const strength = calculatePasswordStrength(input.value);
+    const strengthLabels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    const strengthColors = ['#ef4444', '#f59e0b', '#eab308', '#84cc16', '#10b981'];
+    
+    strengthBarFill.style.width = (strength * 25) + '%';
+    strengthBarFill.style.backgroundColor = strengthColors[strength];
+    strengthText.textContent = strengthLabels[strength];
+    
+    if (input.value.length < 6) {
+        feedbackDiv.textContent = 'Password must be at least 6 characters';
+        feedbackDiv.style.color = '#ef4444';
+    } else {
+        feedbackDiv.textContent = '';
+    }
+}
+
+function calculatePasswordStrength(password) {
+    let strength = 0;
+    if (password.length >= 6) strength++;
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    return Math.min(strength, 4);
+}
+
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleBtn = event.target.closest('button').querySelector('i');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleBtn.classList.remove('fa-eye');
+        toggleBtn.classList.add('fa-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        toggleBtn.classList.remove('fa-eye-slash');
+        toggleBtn.classList.add('fa-eye');
+    }
+}
+
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnSpinner = submitBtn.querySelector('.btn-spinner');
+    
+    btnText.classList.add('d-none');
+    btnSpinner.classList.remove('d-none');
+    submitBtn.disabled = true;
+});
+</script>
+{% endblock %}

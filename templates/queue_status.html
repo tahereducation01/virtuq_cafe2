@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}Queue Status - VirtuQ Café{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-3">
+    <div class="page-header mb-4">
+        <h1 class="text-center mb-2">Queue Status</h1>
+        <p class="text-center text-muted">Track your token in real-time</p>
+    </div>
+
+    {% if active_token %}
+    <div class="queue-status-container">
+        <!-- Current Token Card -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="status-card main-status slide-up p-4 rounded-3 bg-white shadow">
+                    <div class="status-header mb-4 d-flex justify-content-between align-items-center">
+                        <h2 class="h4">Your Current Token</h2>
+                        <div class="live-indicator pulse">
+                            <i class="fas fa-circle"></i>
+                            <span class="ms-2">LIVE</span>
+                        </div>
+                    </div>
+                    
+                    <div class="token-display-large pulse text-center mb-4 p-4 bg-light rounded-2">
+                        <div class="token-number h1 font-weight-bold" style="color: #8B4513;">{{ active_token.token_number }}</div>
+                        <div class="token-label text-muted mt-2">Token Number</div>
+                    </div>
+
+                    <div class="status-details">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="detail-item p-3 bg-light rounded-2">
+                                    <i class="fas fa-mug-hot mb-2" style="color: #8B4513; font-size: 1.5rem;"></i>
+                                    <div>
+                                        <span class="label d-block text-muted small">Service</span>
+                                        <span class="value d-block fw-bold">{{ active_token.service_name }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-3">
+                                <div class="detail-item p-3 bg-light rounded-2">
+                                    <i class="fas fa-clock mb-2" style="color: #8B4513; font-size: 1.5rem;"></i>
+                                    <div>
+                                        <span class="label d-block text-muted small">Estimated Wait</span>
+                                        <span class="value d-block fw-bold" id="remainingTime">-- : --</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-3">
+                                <div class="detail-item p-3 bg-light rounded-2">
+                                    <i class="fas fa-list-ol mb-2" style="color: #8B4513; font-size: 1.5rem;"></i>
+                                    <div>
+                                        <span class="label d-block text-muted small">Position in Queue</span>
+                                        <span class="value d-block fw-bold">#{{ active_token.position + 1 }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 col-lg-3">
+                                <div class="detail-item p-3 bg-light rounded-2">
+                                    <i class="fas fa-hourglass-half mb-2" style="color: #8B4513; font-size: 1.5rem;"></i>
+                                    <div>
+                                        <span class="label d-block text-muted small">Status</span>
+                                        <span class="value d-block fw-bold text-success">Waiting</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top d-flex flex-column flex-sm-row gap-2">
+                        <button class="btn btn-danger flex-grow-1" onclick="cancelToken()">
+                            <i class="fas fa-times-circle"></i>
+                            <span class="ms-2 d-none d-sm-inline">Cancel Token</span>
+                            <span class="ms-2 d-sm-none">Cancel</span>
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary flex-grow-1">
+                            <i class="fas fa-arrow-left"></i>
+                            <span class="ms-2 d-none d-sm-inline">Back to Dashboard</span>
+                            <span class="ms-2 d-sm-none">Back</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Visualization -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="progress-card slide-up p-4 rounded-3 bg-white shadow">
+                    <h3 class="h5 mb-4">Queue Progress</h3>
+                    <div class="progress-visual mb-4">
+                        <div class="queue-line position-relative" style="height: 8px; background: #e9ecef; border-radius: 10px; overflow: hidden;">
+                            <div class="queue-position position-absolute top-50 translate-middle-y" id="positionMarker" style="height: 20px; width: 20px; background: #8B4513; border-radius: 50%; transform: translateY(-50%); box-shadow: 0 2px 8px rgba(139, 69, 19, 0.3);">
+                                <div class="position-marker"></div>
+                                <div class="position-label position-absolute top-100 start-50 translate-middle-x mt-2 small text-nowrap" style="white-space: nowrap;">You are here</div>
+                            </div>
+                        </div>
+                        <div class="queue-ends d-flex justify-content-between mt-4 text-muted small">
+                            <span>Start</span>
+                            <span>Counter</span>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-stats">
+                        <div class="row text-center">
+                            <div class="col-6 col-md-3 mb-3">
+                                <div class="p-3 bg-light rounded-2">
+                                    <span class="stat-number d-block h4 fw-bold" style="color: #8B4513;" id="positionAhead">{{ active_token.position }}</span>
+                                    <span class="stat-label text-muted small">Ahead of you</span>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="p-3 bg-light rounded-2">
+                                    <span class="stat-number d-block h4 fw-bold" style="color: #8B4513;">
+                                        <span id="minutesLeft">00</span>:<span id="secondsLeft">00</span>
+                                    </span>
+                                    <span class="stat-label text-muted small">Minutes left</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Queue Updates -->
+        <div class="row">
+            <div class="col-12">
+                <div class="updates-card slide-up p-4 rounded-3 bg-white shadow">
+                    <div class="updates-header d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <h3 class="h5 mb-0">Live Queue Updates</h3>
+                        <button class="btn btn-sm btn-outline-secondary" id="refreshBtn" onclick="refreshQueue(event)">
+                            <i class="fas fa-sync-alt"></i>
+                            <span class="ms-2 d-none d-sm-inline">Refresh</span>
+                        </button>
+                    </div>
+                    <div class="updates-list" id="liveQueue">
+                        <!-- Live updates will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="row justify-content-center mt-5">
+        <div class="col-12 col-md-6 col-lg-5">
+            <div class="no-token-container slide-up">
+                <div class="no-token-card p-5 rounded-3 bg-white shadow text-center">
+                    <i class="fas fa-ticket-alt mb-4" style="font-size: 3rem; color: #8B4513;"></i>
+                    <h2 class="h4 mb-3">No Active Token</h2>
+                    <p class="text-muted mb-4">You don't have any active tokens in the queue.</p>
+                    <a href="{{ url_for('book_token') }}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-plus-circle"></i>
+                        <span class="ms-2">Book a Token</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/queue.js') }}"></script>
+<script>
+let timerInterval = null;
+let remainingSeconds = 0;
+
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return {
+        minutes: String(mins).padStart(2, '0'),
+        seconds: String(secs).padStart(2, '0')
+    };
+}
+
+function updateTimer() {
+    fetchTokenTime();
+}
+
+function fetchTokenTime() {
+    fetch('/get_token_time_remaining')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.log('No active token or token expired');
+                // If token expired, redirect after a short delay
+                if (data.error === 'Token expired') {
+                    setTimeout(() => {
+                        alert('Your token has expired! Redirecting to dashboard...');
+                        window.location.href = '{{ url_for("dashboard") }}';
+                    }, 1000);
+                }
+                return;
+            }
+            
+            remainingSeconds = data.remaining_seconds;
+            const totalSeconds = data.total_seconds;
+            const elapsedSeconds = data.elapsed_seconds;
+            
+            const timeObj = formatTime(remainingSeconds);
+            
+            document.getElementById('remainingTime').textContent = timeObj.minutes + ':' + timeObj.seconds;
+            document.getElementById('minutesLeft').textContent = timeObj.minutes;
+            document.getElementById('secondsLeft').textContent = timeObj.seconds;
+            
+            // Update position marker based on progress
+            const positionMarker = document.getElementById('positionMarker');
+            if (positionMarker && totalSeconds > 0) {
+                const progressPercentage = (elapsedSeconds / totalSeconds) * 100;
+                positionMarker.style.left = progressPercentage + '%';
+            }
+            
+            // If time is up, redirect to dashboard
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                setTimeout(() => {
+                    alert('Your token time has expired! Redirecting to dashboard...');
+                    window.location.href = '{{ url_for("dashboard") }}';
+                }, 500);
+            }
+        })
+        .catch(error => console.error('Error fetching token time:', error));
+}
+
+function refreshQueue(event) {
+    const btn = event.target.closest('button');
+    const originalHtml = btn.innerHTML;
+    
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+    btn.disabled = true;
+    
+    updateLiveQueue();
+    
+    setTimeout(() => {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        
+        // Show success message
+        const notification = document.createElement('div');
+        notification.className = 'update-notification slide-in';
+        notification.textContent = 'Queue updated successfully!';
+        const container = document.getElementById('liveQueue');
+        if (container) {
+            container.parentElement.appendChild(notification);
+        }
+        
+        setTimeout(() => {
+            if (notification.parentElement) {
+                notification.remove();
+            }
+        }, 3000);
+    }, 500);
+}
+
+function cancelToken() {
+    if (!confirm('Are you sure you want to cancel your token? This action cannot be undone.')) {
+        return;
+    }
+    
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cancelling...';
+    
+    fetch('/cancel_token', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Token cancelled successfully!');
+            window.location.href = '{{ url_for("dashboard") }}';
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-times-circle"></i> Cancel Token';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error cancelling token');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-times-circle"></i> Cancel Token';
+    });
+}
+
+// Initialize live updates
+document.addEventListener('DOMContentLoaded', function() {
+    // Set position marker position
+    const positionMarker = document.getElementById('positionMarker');
+    if (positionMarker) {
+        updatePositionMarker();
+    }
+    
+    // Fetch initial token time
+    fetchTokenTime();
+    
+    // Update token time every second
+    timerInterval = setInterval(updateTimer, 1000);
+    
+    // Update live queue on page load
+    updateLiveQueue();
+    
+    // Update live queue every 10 seconds
+    setInterval(updateLiveQueue, 10000);
+});
+
+function updatePositionMarker() {
+    const positionMarker = document.getElementById('positionMarker');
+    const minutesLeft = document.getElementById('minutesLeft');
+    const secondsLeft = document.getElementById('secondsLeft');
+    
+    if (!minutesLeft || !secondsLeft) return;
+    
+    // Get remaining and total from the time values
+    const minutesValue = parseInt(minutesLeft.textContent) || 0;
+    const secondsValue = parseInt(secondsLeft.textContent) || 0;
+    const remainingSeconds = minutesValue * 60 + secondsValue;
+    
+    // Use the stored totalSeconds if available, otherwise calculate from position
+    const positionValue = parseInt('{{ active_token.position | default(0) }}');
+    const totalPositions = Math.max(positionValue + 5, 1);
+    
+    // Calculate percentage based on position progress
+    // As time decreases, position increases (user gets closer to counter)
+    const percentage = (positionValue / totalPositions) * 100;
+    positionMarker.style.left = percentage + '%';
+}
+
+// Clean up timer on page unload
+window.addEventListener('beforeunload', function() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+    }
+});
+</script>
+{% endblock %}
