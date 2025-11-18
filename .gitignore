@@ -1,10 +1,40 @@
-# Ignore everything
-*
+# ---------------------
+# Python
+# ---------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
-# Except these folders
-!templates/
-!static/
+# ---------------------
+# Virtual environment
+# ---------------------
+venv/
+env/
 
-# Allow files inside these folders
-!templates/**
-!static/**
+# ---------------------
+# Environment variables (very important)
+# ---------------------
+.env
+
+# ---------------------
+# SQLite database (if generated at runtime)
+# ---------------------
+*.db
+*.sqlite3
+
+# If your .sql file is schema and needed, keep it; 
+# otherwise ignore migrated/temporary DB files:
+# database/*.db
+
+# ---------------------
+# IDE / Editor stuff
+# ---------------------
+.vscode/
+.idea/
+
+# ---------------------
+# OS generated files
+# ---------------------
+.DS_Store
+Thumbs.db
